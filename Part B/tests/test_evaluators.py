@@ -81,3 +81,13 @@ class EvaluatorTests(unittest.TestCase):
         )
         result = evaluator.evaluate(self.case, "Maybe 14 days")
         self.assertEqual(result.label, "abstain")
+
+    def test_llm_judge_accepts_fenced_json_output(self) -> None:
+        evaluator = LLMJudgeEvaluator(
+            judge_client=_FakeJudgeClient(
+                '```json\n{"score": 5, "reason": "Matches the expected answer."}\n```'
+            )
+        )
+        result = evaluator.evaluate(self.case, "14 days annual leave")
+        self.assertEqual(result.label, "pass")
+        self.assertEqual(result.score, 1.0)

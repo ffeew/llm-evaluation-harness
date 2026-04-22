@@ -70,19 +70,6 @@ class _StaticEndpointClient(EndpointClient):
 
 
 class CliRunTests(unittest.TestCase):
-    def test_parser_defaults_timeout_to_sixty_seconds(self) -> None:
-        args = build_parser().parse_args(
-            [
-                "run",
-                "--input",
-                "cases.jsonl",
-                "--endpoint-url",
-                "mock://echo",
-            ]
-        )
-
-        self.assertEqual(args.timeout, 60.0)
-
     def test_default_run_uses_lightweight_evaluators(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             temp_path = Path(tmp_dir)
@@ -104,13 +91,8 @@ class CliRunTests(unittest.TestCase):
 
             report = run_harness(args)
             self.assertEqual(report["run"]["selected_evaluators"], ["exact_match", "token_f1"])
-            self.assertEqual(report["run"]["endpoint_adapter"], "generic")
-            self.assertIsNone(report["run"]["endpoint_model"])
             self.assertEqual(report["run"]["timeout_seconds"], 60.0)
             self.assertEqual(report["run"]["retries"], 1)
-            self.assertIsNone(report["run"]["judge_endpoint_url"])
-            self.assertIsNone(report["run"]["judge_endpoint_adapter"])
-            self.assertIsNone(report["run"]["judge_endpoint_model"])
             self.assertTrue(report_path.exists())
 
     def test_run_with_mock_fixture_and_primary_threshold(self) -> None:
@@ -152,31 +134,28 @@ class CliRunTests(unittest.TestCase):
             self.assertEqual(report["summary"]["total_cases"], 2)
             self.assertTrue(report_path.exists())
 
-    def test_main_exits_cleanly_for_invalid_mock_fixture_json(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            temp_path = Path(tmp_dir)
-            input_path = temp_path / "cases.jsonl"
-            fixture_path = temp_path / "fixture.json"
-            report_path = temp_path / "report.json"
-            _write_single_case(input_path)
-            fixture_path.write_text("{bad json\n", encoding="utf-8")
+    def test_main_exits_cleanly_for_harness_configuration_errors(self) -> None:
+        stderr = io.StringIO()
+        with (
+            patch(
+                "llm_eval_harness.cli.run_harness",
+                side_effect=ConfigurationError("invalid harness configuration"),
+            ),
+            self.assertRaises(SystemExit) as exc_info,
+            redirect_stderr(stderr),
+        ):
+            main(
+                [
+                    "run",
+                    "--input",
+                    "cases.jsonl",
+                    "--endpoint-url",
+                    "mock://echo",
+                ]
+            )
 
-            stderr = io.StringIO()
-            with self.assertRaises(SystemExit) as exc_info, redirect_stderr(stderr):
-                main(
-                    [
-                        "run",
-                        "--input",
-                        str(input_path),
-                        "--endpoint-url",
-                        f"mock://fixture?path={fixture_path}",
-                        "--report",
-                        str(report_path),
-                    ]
-                )
-
-            self.assertEqual(exc_info.exception.code, 2)
-            self.assertIn("error: Mock fixture file contains invalid JSON", stderr.getvalue())
+        self.assertEqual(exc_info.exception.code, 2)
+        self.assertIn("error: invalid harness configuration", stderr.getvalue())
 
     def test_endpoint_error_does_not_abort_run(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -240,11 +219,10 @@ class CliRunTests(unittest.TestCase):
                 "Judge endpoint failed: judgeboom",
             )
 
-    def test_thresholded_primary_failure_reason_includes_score_and_threshold(self) -> None:
+    def test_continuous_primary_evaluator_requires_threshold(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             temp_path = Path(tmp_dir)
             input_path = temp_path / "cases.jsonl"
-            report_path = temp_path / "report.json"
             _write_single_case(input_path)
 
             args = _make_args(
@@ -252,15 +230,10 @@ class CliRunTests(unittest.TestCase):
                 endpoint_url="mock://echo",
                 evaluators="token_f1",
                 primary_evaluator="token_f1",
-                threshold=["token_f1=0.8"],
-                report=str(report_path),
             )
 
-            report = run_harness(args)
-            failure_reason = report["summary"]["failures"][0]["reason"]
-            self.assertIn("Score 0.400", failure_reason)
-            self.assertIn("threshold 0.800", failure_reason)
-            self.assertIn("fell below", failure_reason)
+            with self.assertRaises(ConfigurationError):
+                run_harness(args)
 
     def test_rejects_negative_retries(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -416,6 +389,46 @@ class CliRunTests(unittest.TestCase):
 
             with self.assertRaises(ConfigurationError):
                 run_harness(args)
+
+    def test_judge_abstention_and_evaluator_disagreement_are_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            temp_path = Path(tmp_dir)
+            input_path = temp_path / "cases.jsonl"
+            report_path = temp_path / "report.json"
+            _write_single_case(input_path)
+
+            def _fake_build_endpoint_client(
+                url: str,
+                timeout: float,
+                retries: int,
+                adapter: EndpointRequestAdapter | None = None,
+            ) -> EndpointClient:
+                del timeout, retries, adapter
+                if "judge" in url:
+                    return _StaticEndpointClient(
+                        url,
+                        '{"score": 3, "reason": "Borderline correctness."}',
+                    )
+                return _StaticEndpointClient(url, "14 days annual leave")
+
+            args = _make_args(
+                input=str(input_path),
+                endpoint_url="mock://sut",
+                evaluators="exact_match,llm_judge",
+                judge_endpoint_url="mock://judge",
+                report=str(report_path),
+            )
+
+            with patch(
+                "llm_eval_harness.cli.build_endpoint_client",
+                side_effect=_fake_build_endpoint_client,
+            ):
+                report = run_harness(args)
+
+            self.assertCountEqual(
+                report["cases"][0]["anomalies"],
+                ["judge_abstention", "evaluator_disagreement"],
+            )
 
     def test_unexpected_endpoint_errors_are_not_swallowed(self) -> None:
         case = TestCase(

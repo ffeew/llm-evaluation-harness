@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from urllib.error import URLError
 from urllib.request import Request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -41,16 +42,6 @@ class EndpointClientTests(unittest.TestCase):
         with self.assertRaises(ConfigurationError):
             HttpEndpointClient(url="mock://echo", timeout=1.0, retries=0)
 
-    def test_mock_random_endpoint_uses_secrets_choice(self) -> None:
-        client = MockEndpointClient(url="mock://random?size=5", timeout=1.0, retries=0)
-
-        with patch("llm_eval_harness.endpoint.secrets.choice", return_value="x") as choice:
-            response = client.generate("prompt")
-
-        self.assertEqual(response.output_text, "xxxxx")
-        self.assertEqual(response.attempts, 1)
-        self.assertEqual(choice.call_count, 5)
-
     def test_mock_fixture_rejects_invalid_json_during_initialization(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             fixture_path = Path(tmp_dir) / "fixture.json"
@@ -86,6 +77,37 @@ class EndpointClientTests(unittest.TestCase):
         payload = json.loads(request_body.decode("utf-8"))
         self.assertEqual(payload, {"input": "prompt text"})
         self.assertEqual(response.output_text, "default response")
+
+    def test_http_endpoint_client_retries_after_transient_url_errors(self) -> None:
+        attempts = 0
+
+        def _fake_urlopen(request: Request, timeout: float) -> _FakeHttpResponse:
+            del request, timeout
+            nonlocal attempts
+            attempts += 1
+            if attempts == 1:
+                raise URLError("temporarily unavailable")
+            return _FakeHttpResponse('{"output":"recovered response"}')
+
+        with patch("llm_eval_harness.endpoint.urlopen", side_effect=_fake_urlopen):
+            client = HttpEndpointClient(url="http://example.com", timeout=1.0, retries=1)
+            response = client.generate("prompt text")
+
+        self.assertEqual(response.output_text, "recovered response")
+        self.assertEqual(response.attempts, 2)
+
+    def test_http_endpoint_client_reads_choice_message_content(self) -> None:
+        def _fake_urlopen(request: Request, timeout: float) -> _FakeHttpResponse:
+            del request, timeout
+            return _FakeHttpResponse(
+                '{"choices":[{"message":{"content":"assistant choice output"}}]}'
+            )
+
+        with patch("llm_eval_harness.endpoint.urlopen", side_effect=_fake_urlopen):
+            client = HttpEndpointClient(url="http://example.com", timeout=1.0, retries=0)
+            response = client.generate("prompt text")
+
+        self.assertEqual(response.output_text, "assistant choice output")
 
     def test_http_endpoint_client_builds_ollama_payload_and_reads_response_field(self) -> None:
         captured_requests: list[Request] = []

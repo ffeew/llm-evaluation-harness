@@ -24,3 +24,17 @@ class DatasetTests(unittest.TestCase):
             path.write_text('{"id":"q1","input":"a"}\n', encoding="utf-8")
             with self.assertRaises(DatasetValidationError):
                 load_test_cases(path)
+
+    def test_rejects_empty_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            path = Path(tmp_dir) / "cases.jsonl"
+            path.write_text("", encoding="utf-8")
+            with self.assertRaises(DatasetValidationError):
+                load_test_cases(path)
+
+    def test_rejects_invalid_json_lines(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            path = Path(tmp_dir) / "cases.jsonl"
+            path.write_text('{"id":"q1","input":"a","expected":"b"\n', encoding="utf-8")
+            with self.assertRaises(DatasetValidationError):
+                load_test_cases(path)
