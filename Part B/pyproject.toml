@@ -1,0 +1,101 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llm-eval-harness"
+version = "0.1.0"
+description = "A correctness-first multi-evaluator harness for LLM endpoint evaluation."
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "mypy",
+  "ruff",
+]
+
+[project.optional-dependencies]
+bertscore = [
+  "bert-score>=0.3.13",
+  "torch>=2.9",
+]
+meteor = [
+  "nltk>=3.9",
+]
+
+[project.scripts]
+llm-eval-harness = "llm_eval_harness.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/llm_eval_harness"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/tests",
+  "/README.md",
+  "/pyproject.toml",
+]
+
+[tool.mypy]
+python_version = "3.13"
+files = ["src", "tests"]
+mypy_path = "$MYPY_CONFIG_FILE_DIR/src"
+explicit_package_bases = true
+check_untyped_defs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+no_implicit_optional = true
+warn_return_any = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unused_configs = true
+
+[[tool.mypy.overrides]]
+module = [
+  "bert_score",
+  "nltk.translate.meteor_score",
+]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+extend-select = [
+  "F",   # Pyflakes rules
+  "W",   # PyCodeStyle warnings
+  "E",   # PyCodeStyle errors
+  "I",   # Sort imports properly
+  "UP",  # Warn if certain things can changed due to newer Python versions
+  "C4",  # Catch incorrect use of comprehensions, dict, list, etc
+  "ISC", # Good use of string concatenation
+  "ICN", # Use common import conventions
+  "RET", # Good return practices
+  "SIM", # Common simplification rules
+  "TID", # Some good import practices
+  "TC",  # Enforce importing certain types in a TYPE_CHECKING block
+  "PTH", # Use pathlib instead of os.path
+  "NPY", # Some numpy-specific things
+  "A",   # detect shadowed builtins
+  "BLE", # disallow catch-all exceptions
+  "S",   # disallow things like "exec"; also restricts "assert"
+  "COM", # enforce trailing comma rules
+  "DTZ", # require strict timezone manipulation with datetime
+  "FBT", # detect boolean traps
+  "N",   # enforce naming conventions, e.g. ClassName vs function_name
+  "D",   # enforce docstrings on public modules and APIs
+]
+
+ignore = [
+  "COM812", # Trailing comma on single-line — conflicts with ruff formatter
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*.py" = ["D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
