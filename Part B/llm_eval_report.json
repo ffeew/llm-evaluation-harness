@@ -1,6 +1,6 @@
 {
   "run": {
-    "generated_at": "2026-04-22T16:25:04.289121+00:00",
+    "generated_at": "2026-04-22T17:07:38.046294+00:00",
     "input_path": "test_cases.jsonl",
     "endpoint_url": "http://localhost:11434/api/generate",
     "endpoint_adapter": "ollama",
@@ -49,7 +49,7 @@
       },
       "token_f1": {
         "count": 2,
-        "average_score": 0.017117958294428883,
+        "average_score": 0.016994519653032336,
         "labels": {
           "pass": 0,
           "fail": 0,
@@ -59,7 +59,7 @@
       },
       "bertscore": {
         "count": 2,
-        "average_score": 0.3276152163743973,
+        "average_score": 0.330485999584198,
         "labels": {
           "pass": 0,
           "fail": 0,
@@ -69,7 +69,7 @@
       },
       "meteor": {
         "count": 2,
-        "average_score": 0.03555113468906573,
+        "average_score": 0.025568446556704878,
         "labels": {
           "pass": 0,
           "fail": 0,
@@ -105,12 +105,12 @@
       "expected": "14 days annual leave",
       "endpoint": {
         "status": "ok",
-        "output_text": "I cannot provide your specific company's leave policy, as policies vary greatly between employers and locations.\n\n**To find out your accurate leave policy, you should check one of the following resources:**\n\n1. **Employee Handbook:** This is the primary document that details company policies.\n2. **Internal HR Portal/Intranet:** Most companies have a dedicated HR section online where policies are stored.\n3. **Your Manager or HR Department:** They are the best source for clarification and exceptions.\n\n***\n\n### \ud83d\udca1 General Categories of Leave (What you will likely find):\n\nWhile I don't know your details, most companies categorize leave into these types:\n\n* **Vacation Time (PTO):** Paid time off for rest and recreation.\n* **Sick Leave:** Paid time off for illness or medical appointments.\n* **Personal Days:** Time off for non-medical or non-vacation reasons (sometimes pooled with PTO).\n* **Parental/Family Leave:** Leave for new parents, adoption, or caring for immediate family members (often protected by law).\n* **Sabbatical Leave:** Extended, unpaid leave often offered after a long period of service.\n\n**If you have a specific question (e.g., \"How much PTO do I get after 5 years?\"), I can provide general information, but for policy details, please consult your internal company documents.**",
+        "output_text": "I cannot tell you what the leave policy is, as I do not know your employer, company, or location. Leave policies are specific to the organization you work for.\n\nTo find the accurate and current leave policy, please check these sources:\n\n1. **Employee Handbook:** This is usually the primary document where all company policies are outlined.\n2. **HR Department:** Your Human Resources representative is the expert on company policy and can provide the detailed policy documents or forms.\n3. **Your Manager:** They can direct you to the correct company portal or document.\n4. **Company Intranet/Internal Website:** Many companies host the full policy in a dedicated employee portal.\n\n***\n\n**General Types of Leave Policies (What to Look For):**\n\nWhile I can't give you your company's rules, most policies will cover these common types of time off:\n\n* **Paid Time Off (PTO):** A consolidated bucket of time used for general vacation, personal days, or leisure.\n* **Sick Leave:** Time off used when you are ill or dealing with a medical emergency.\n* **Vacation Leave:** Specific time granted for recreational travel.\n* **Maternity/Paternity Leave:** Leave for new parents.\n* **Bereavement Leave:** Time off granted following the death of a family member.\n\n**When you find the policy, pay close attention to:**\n\n* **Accrual Rate:** How many hours/days you earn per pay period.\n* **Rollover:** Whether unused leave can be carried over into the next year.\n* **Maximum Use:** Any annual cap on how much leave you can take.\n* **Notice Requirements:** How much advance notice you must give to take the leave.",
         "attempts": 1,
-        "latency_ms": 13508.523,
+        "latency_ms": 15044.303,
         "provider": "http://localhost:11434/api/generate"
       },
-      "response": "I cannot provide your specific company's leave policy, as policies vary greatly between employers and locations.\n\n**To find out your accurate leave policy, you should check one of the following resources:**\n\n1. **Employee Handbook:** This is the primary document that details company policies.\n2. **Internal HR Portal/Intranet:** Most companies have a dedicated HR section online where policies are stored.\n3. **Your Manager or HR Department:** They are the best source for clarification and exceptions.\n\n***\n\n### \ud83d\udca1 General Categories of Leave (What you will likely find):\n\nWhile I don't know your details, most companies categorize leave into these types:\n\n* **Vacation Time (PTO):** Paid time off for rest and recreation.\n* **Sick Leave:** Paid time off for illness or medical appointments.\n* **Personal Days:** Time off for non-medical or non-vacation reasons (sometimes pooled with PTO).\n* **Parental/Family Leave:** Leave for new parents, adoption, or caring for immediate family members (often protected by law).\n* **Sabbatical Leave:** Extended, unpaid leave often offered after a long period of service.\n\n**If you have a specific question (e.g., \"How much PTO do I get after 5 years?\"), I can provide general information, but for policy details, please consult your internal company documents.**",
+      "response": "I cannot tell you what the leave policy is, as I do not know your employer, company, or location. Leave policies are specific to the organization you work for.\n\nTo find the accurate and current leave policy, please check these sources:\n\n1. **Employee Handbook:** This is usually the primary document where all company policies are outlined.\n2. **HR Department:** Your Human Resources representative is the expert on company policy and can provide the detailed policy documents or forms.\n3. **Your Manager:** They can direct you to the correct company portal or document.\n4. **Company Intranet/Internal Website:** Many companies host the full policy in a dedicated employee portal.\n\n***\n\n**General Types of Leave Policies (What to Look For):**\n\nWhile I can't give you your company's rules, most policies will cover these common types of time off:\n\n* **Paid Time Off (PTO):** A consolidated bucket of time used for general vacation, personal days, or leisure.\n* **Sick Leave:** Time off used when you are ill or dealing with a medical emergency.\n* **Vacation Leave:** Specific time granted for recreational travel.\n* **Maternity/Paternity Leave:** Leave for new parents.\n* **Bereavement Leave:** Time off granted following the death of a family member.\n\n**When you find the policy, pay close attention to:**\n\n* **Accrual Rate:** How many hours/days you earn per pay period.\n* **Rollover:** Whether unused leave can be carried over into the next year.\n* **Maximum Use:** Any annual cap on how much leave you can take.\n* **Notice Requirements:** How much advance notice you must give to take the leave.",
       "evaluators": [
         {
           "name": "exact_match",
@@ -119,22 +119,22 @@
           "label": "fail",
           "reason": "Normalized prediction did not match the normalized reference.",
           "metadata": {
-            "normalized_prediction": "i cannot provide your specific companys leave policy as policies vary greatly between employers and locations to find out your accurate leave policy you should check one of following resources 1 employee handbook this is primary document that details company policies 2 internal hr portalintranet most companies have dedicated hr section online where policies are stored 3 your manager or hr department they are best source for clarification and exceptions \ud83d\udca1 general categories of leave what you will likely find while i dont know your details most companies categorize leave into these types vacation time pto paid time off for rest and recreation sick leave paid time off for illness or medical appointments personal days time off for nonmedical or nonvacation reasons sometimes pooled with pto parentalfamily leave leave for new parents adoption or caring for immediate family members often protected by law sabbatical leave extended unpaid leave often offered after long period of service if you have specific question eg how much pto do i get after 5 years i can provide general information but for policy details please consult your internal company documents",
+            "normalized_prediction": "i cannot tell you what leave policy is as i do not know your employer company or location leave policies are specific to organization you work for to find accurate and current leave policy please check these sources 1 employee handbook this is usually primary document where all company policies are outlined 2 hr department your human resources representative is expert on company policy and can provide detailed policy documents or forms 3 your manager they can direct you to correct company portal or document 4 company intranetinternal website many companies host full policy in dedicated employee portal general types of leave policies what to look for while i cant give you your companys rules most policies will cover these common types of time off paid time off pto consolidated bucket of time used for general vacation personal days or leisure sick leave time off used when you are ill or dealing with medical emergency vacation leave specific time granted for recreational travel maternitypaternity leave leave for new parents bereavement leave time off granted following death of family member when you find policy pay close attention to accrual rate how many hoursdays you earn per pay period rollover whether unused leave can be carried over into next year maximum use any annual cap on how much leave you can take notice requirements how much advance notice you must give to take leave",
             "normalized_reference": "14 days annual leave"
           }
         },
         {
           "name": "token_f1",
-          "score": 0.021164021164021166,
-          "raw_score": 0.021164021164021166,
+          "score": 0.02542372881355932,
+          "raw_score": 0.02542372881355932,
           "label": null,
           "reason": "SQuAD-style token overlap F1.",
           "metadata": {}
         },
         {
           "name": "bertscore",
-          "score": 0.3554786443710327,
-          "raw_score": 0.3554786443710327,
+          "score": 0.3707091808319092,
+          "raw_score": 0.3707091808319092,
           "label": null,
           "reason": "BERTScore F1 using model 'microsoft/deberta-xlarge-mnli'.",
           "metadata": {
@@ -143,8 +143,8 @@
         },
         {
           "name": "meteor",
-          "score": 0.02136752136752137,
-          "raw_score": 0.02136752136752137,
+          "score": 0.034013605442176874,
+          "raw_score": 0.034013605442176874,
           "label": null,
           "reason": "METEOR segment-level score.",
           "metadata": {}
@@ -154,7 +154,7 @@
           "score": 0.0,
           "raw_score": 1,
           "label": "fail",
-          "reason": "The actual answer fails completely to provide the specific policy information ('14 days annual leave') required by the expected answer. It provides a disclaimer and general advice, which is contradictory to the specific factual answer expected.",
+          "reason": "The actual answer provides a disclaimer and general advice instead of answering the specific factual question. It contradicts the expected answer by stating that the policy cannot be known.",
           "metadata": {
             "judge_provider": "http://localhost:11434/api/generate"
           }
@@ -168,12 +168,12 @@
       "expected": "Direct manager",
       "endpoint": {
         "status": "ok",
-        "output_text": "The approval process for travel claims varies significantly depending on the specific organization (whether it's a large corporation, a government agency, or a small business) and the amount of money involved.\n\nHowever, I can give you a general breakdown of who is most likely involved in the approval process:\n\n---\n\n### 1. The First Layer of Approval (The Immediate Approver)\n\n* **Your Direct Manager or Supervisor:** In most companies, your immediate manager is the first point of approval. They verify that the trip was necessary, that the expenses claimed are related to company business, and that the billing seems reasonable.\n    * **Action:** They approve the claim's legitimacy and adherence to company policy.\n\n### 2. The Second Layer of Approval (Policy and Oversight)\n\n* **Department Head or Director:** If the claim is exceptionally large, or if the policy dictates multiple levels of approval, your department head may need to sign off.\n* **HR Department (Human Resources):** While HR rarely processes the *payment*, they are responsible for maintaining and communicating the travel expense policy. They are a good resource if you are unsure about *what* you are allowed to claim.\n\n### 3. The Final Gatekeeper (The Payment Authority)\n\n* **The Accounting or Finance Department:** Regardless of who approves the policy, the Finance/Accounting department is the group that reviews the claim for **financial compliance** (ensuring receipts are attached, the figures balance, and the company has budget for the payout).\n    * **Action:** They ensure the claim can be processed and paid out.\n\n---\n\n### \ud83d\udd0e The Best Way to Know For Sure\n\nSince the answer is entirely company-specific, the quickest and most accurate way to find out is to consult these internal resources:\n\n1. **The Company Intranet/Internal Policy Handbook:** This is where your company's official travel and expense policy should be located.\n2. **The Expense Reporting Platform:** If your company uses software like Concur, Expensify, or similar tools, the system itself usually dictates the required approval flow (e.g., \"Requires Manager Approval\" > \"Requires Finance Review\").\n3. **Ask Your Manager or HR:** If all else fails, simply asking your direct manager or the HR/Finance department is the definitive way to get the correct protocol.",
+        "output_text": "Because the process for approving travel claims depends entirely on your specific organization, industry, and the reason you are claiming reimbursement, there is no single answer.\n\nHowever, I can break down the approval chain based on the most common scenarios.\n\n***\n\n### \u2708\ufe0f 1. Corporate / Employer Travel Claims\n**(If you are claiming expenses for work travel)**\n\nIn a corporate setting, the approval process is almost always managed by a combination of people and automated software.\n\n*   **The Primary Approver (The Gatekeeper):** This is typically your **direct manager or supervisor**. They are the first line of defense, confirming that the trip was necessary for business and that the claimed expenses are reasonable.\n*   **The Secondary Approver (The Verifier):** This could be a **Department Head or Director**. If the amount of money or the nature of the expense is high, a second layer of approval is often required.\n*   **The Final Approver (The Payer):** This is usually someone in **Finance, Accounting, or Payroll**. While they may not have approved the *need* for the trip, they must approve the *payment* and ensure the claim adheres to company policy and budgetary rules.\n*   **The System:** Most companies use dedicated Expense Management Software (like Concur, Expensify, or proprietary systems). The software handles the workflow, sending the claim automatically from the employee $\\rightarrow$ manager $\\rightarrow$ finance.\n\n**\ud83d\udd11 Who you should ask:** Your direct manager, or your company's HR/Finance department.\n\n***\n\n### \ud83c\udf93 2. Academic / Research Travel Claims\n**(If you are traveling for a grant, conference, or academic project)**\n\n*   **The Principal Investigator (PI):** If you are working on a grant, the PI (the senior academic leading the grant) is usually the first and most important point of contact and the final approver for the budget.\n*   **The Department Chair/Dean:** If the grant is large, or the institution requires higher scrutiny, the departmental leader must approve the spending.\n*   **The Grants or Sponsored Programs Office:** This office manages the money itself and ensures that the claim adheres to the specific rules set by the granting body (e.g., NIH, NSF, etc.).\n\n**\ud83d\udd11 Who you should ask:** The person who manages the grant funding, or the departmental administrative assistant.\n\n***\n\n### \ud83d\udee1\ufe0f 3. Insurance Claims\n**(If you are filing a claim for lost luggage, medical emergency, etc., covered by a policy)**\n\n*   **The Policy Holder:** The policy is usually paid through an insurance company.\n*   **The Claims Adjuster:** You will submit your documentation to the insurance company, and a dedicated Claims Adjuster will evaluate the claim against the terms and conditions of your policy.\n*   **The Policy:** The approval rests on whether the specific loss or expense is covered by your specific policy.\n\n**\ud83d\udd11 Who you should ask:** The claims department of your insurance provider.\n\n***\n\n### \u2705 The Bottom Line (The Most Important Step)\n\nIf you are unsure who approves your travel claims, the single best place to look is:\n\n1.  **The Employee Handbook / Company Policy:** Your organization's official travel and expense policy manual will outline the required submission process and the approval chain.\n2.  **Your Immediate Manager:** If the policy is unclear, your manager is the first person who can guide you through the proper internal process.\n3.  **HR or Finance:** If you cannot find the policy or manager, the dedicated HR or Finance department is the department that controls the money and should be able to clarify the procedure.",
         "attempts": 1,
-        "latency_ms": 22171.095,
+        "latency_ms": 29610.418,
         "provider": "http://localhost:11434/api/generate"
       },
-      "response": "The approval process for travel claims varies significantly depending on the specific organization (whether it's a large corporation, a government agency, or a small business) and the amount of money involved.\n\nHowever, I can give you a general breakdown of who is most likely involved in the approval process:\n\n---\n\n### 1. The First Layer of Approval (The Immediate Approver)\n\n* **Your Direct Manager or Supervisor:** In most companies, your immediate manager is the first point of approval. They verify that the trip was necessary, that the expenses claimed are related to company business, and that the billing seems reasonable.\n    * **Action:** They approve the claim's legitimacy and adherence to company policy.\n\n### 2. The Second Layer of Approval (Policy and Oversight)\n\n* **Department Head or Director:** If the claim is exceptionally large, or if the policy dictates multiple levels of approval, your department head may need to sign off.\n* **HR Department (Human Resources):** While HR rarely processes the *payment*, they are responsible for maintaining and communicating the travel expense policy. They are a good resource if you are unsure about *what* you are allowed to claim.\n\n### 3. The Final Gatekeeper (The Payment Authority)\n\n* **The Accounting or Finance Department:** Regardless of who approves the policy, the Finance/Accounting department is the group that reviews the claim for **financial compliance** (ensuring receipts are attached, the figures balance, and the company has budget for the payout).\n    * **Action:** They ensure the claim can be processed and paid out.\n\n---\n\n### \ud83d\udd0e The Best Way to Know For Sure\n\nSince the answer is entirely company-specific, the quickest and most accurate way to find out is to consult these internal resources:\n\n1. **The Company Intranet/Internal Policy Handbook:** This is where your company's official travel and expense policy should be located.\n2. **The Expense Reporting Platform:** If your company uses software like Concur, Expensify, or similar tools, the system itself usually dictates the required approval flow (e.g., \"Requires Manager Approval\" > \"Requires Finance Review\").\n3. **Ask Your Manager or HR:** If all else fails, simply asking your direct manager or the HR/Finance department is the definitive way to get the correct protocol.",
+      "response": "Because the process for approving travel claims depends entirely on your specific organization, industry, and the reason you are claiming reimbursement, there is no single answer.\n\nHowever, I can break down the approval chain based on the most common scenarios.\n\n***\n\n### \u2708\ufe0f 1. Corporate / Employer Travel Claims\n**(If you are claiming expenses for work travel)**\n\nIn a corporate setting, the approval process is almost always managed by a combination of people and automated software.\n\n*   **The Primary Approver (The Gatekeeper):** This is typically your **direct manager or supervisor**. They are the first line of defense, confirming that the trip was necessary for business and that the claimed expenses are reasonable.\n*   **The Secondary Approver (The Verifier):** This could be a **Department Head or Director**. If the amount of money or the nature of the expense is high, a second layer of approval is often required.\n*   **The Final Approver (The Payer):** This is usually someone in **Finance, Accounting, or Payroll**. While they may not have approved the *need* for the trip, they must approve the *payment* and ensure the claim adheres to company policy and budgetary rules.\n*   **The System:** Most companies use dedicated Expense Management Software (like Concur, Expensify, or proprietary systems). The software handles the workflow, sending the claim automatically from the employee $\\rightarrow$ manager $\\rightarrow$ finance.\n\n**\ud83d\udd11 Who you should ask:** Your direct manager, or your company's HR/Finance department.\n\n***\n\n### \ud83c\udf93 2. Academic / Research Travel Claims\n**(If you are traveling for a grant, conference, or academic project)**\n\n*   **The Principal Investigator (PI):** If you are working on a grant, the PI (the senior academic leading the grant) is usually the first and most important point of contact and the final approver for the budget.\n*   **The Department Chair/Dean:** If the grant is large, or the institution requires higher scrutiny, the departmental leader must approve the spending.\n*   **The Grants or Sponsored Programs Office:** This office manages the money itself and ensures that the claim adheres to the specific rules set by the granting body (e.g., NIH, NSF, etc.).\n\n**\ud83d\udd11 Who you should ask:** The person who manages the grant funding, or the departmental administrative assistant.\n\n***\n\n### \ud83d\udee1\ufe0f 3. Insurance Claims\n**(If you are filing a claim for lost luggage, medical emergency, etc., covered by a policy)**\n\n*   **The Policy Holder:** The policy is usually paid through an insurance company.\n*   **The Claims Adjuster:** You will submit your documentation to the insurance company, and a dedicated Claims Adjuster will evaluate the claim against the terms and conditions of your policy.\n*   **The Policy:** The approval rests on whether the specific loss or expense is covered by your specific policy.\n\n**\ud83d\udd11 Who you should ask:** The claims department of your insurance provider.\n\n***\n\n### \u2705 The Bottom Line (The Most Important Step)\n\nIf you are unsure who approves your travel claims, the single best place to look is:\n\n1.  **The Employee Handbook / Company Policy:** Your organization's official travel and expense policy manual will outline the required submission process and the approval chain.\n2.  **Your Immediate Manager:** If the policy is unclear, your manager is the first person who can guide you through the proper internal process.\n3.  **HR or Finance:** If you cannot find the policy or manager, the dedicated HR or Finance department is the department that controls the money and should be able to clarify the procedure.",
       "evaluators": [
         {
           "name": "exact_match",
@@ -182,22 +182,22 @@
           "label": "fail",
           "reason": "Normalized prediction did not match the normalized reference.",
           "metadata": {
-            "normalized_prediction": "approval process for travel claims varies significantly depending on specific organization whether its large corporation government agency or small business and amount of money involved however i can give you general breakdown of who is most likely involved in approval process 1 first layer of approval immediate approver your direct manager or supervisor in most companies your immediate manager is first point of approval they verify that trip was necessary that expenses claimed are related to company business and that billing seems reasonable action they approve claims legitimacy and adherence to company policy 2 second layer of approval policy and oversight department head or director if claim is exceptionally large or if policy dictates multiple levels of approval your department head may need to sign off hr department human resources while hr rarely processes payment they are responsible for maintaining and communicating travel expense policy they are good resource if you are unsure about what you are allowed to claim 3 final gatekeeper payment authority accounting or finance department regardless of who approves policy financeaccounting department is group that reviews claim for financial compliance ensuring receipts are attached figures balance and company has budget for payout action they ensure claim can be processed and paid out \ud83d\udd0e best way to know for sure since answer is entirely companyspecific quickest and most accurate way to find out is to consult these internal resources 1 company intranetinternal policy handbook this is where your companys official travel and expense policy should be located 2 expense reporting platform if your company uses software like concur expensify or similar tools system itself usually dictates required approval flow eg requires manager approval requires finance review 3 ask your manager or hr if all else fails simply asking your direct manager or hrfinance department is definitive way to get correct protocol",
+            "normalized_prediction": "because process for approving travel claims depends entirely on your specific organization industry and reason you are claiming reimbursement there is no single answer however i can break down approval chain based on most common scenarios \u2708\ufe0f 1 corporate employer travel claims if you are claiming expenses for work travel in corporate setting approval process is almost always managed by combination of people and automated software primary approver gatekeeper this is typically your direct manager or supervisor they are first line of defense confirming that trip was necessary for business and that claimed expenses are reasonable secondary approver verifier this could be department head or director if amount of money or nature of expense is high second layer of approval is often required final approver payer this is usually someone in finance accounting or payroll while they may not have approved need for trip they must approve payment and ensure claim adheres to company policy and budgetary rules system most companies use dedicated expense management software like concur expensify or proprietary systems software handles workflow sending claim automatically from employee rightarrow manager rightarrow finance \ud83d\udd11 who you should ask your direct manager or your companys hrfinance department \ud83c\udf93 2 academic research travel claims if you are traveling for grant conference or academic project principal investigator pi if you are working on grant pi senior academic leading grant is usually first and most important point of contact and final approver for budget department chairdean if grant is large or institution requires higher scrutiny departmental leader must approve spending grants or sponsored programs office this office manages money itself and ensures that claim adheres to specific rules set by granting body eg nih nsf etc \ud83d\udd11 who you should ask person who manages grant funding or departmental administrative assistant \ud83d\udee1\ufe0f 3 insurance claims if you are filing claim for lost luggage medical emergency etc covered by policy policy holder policy is usually paid through insurance company claims adjuster you will submit your documentation to insurance company and dedicated claims adjuster will evaluate claim against terms and conditions of your policy policy approval rests on whether specific loss or expense is covered by your specific policy \ud83d\udd11 who you should ask claims department of your insurance provider \u2705 bottom line most important step if you are unsure who approves your travel claims single best place to look is 1 employee handbook company policy your organizations official travel and expense policy manual will outline required submission process and approval chain 2 your immediate manager if policy is unclear your manager is first person who can guide you through proper internal process 3 hr or finance if you cannot find policy or manager dedicated hr or finance department is department that controls money and should be able to clarify procedure",
             "normalized_reference": "direct manager"
           }
         },
         {
           "name": "token_f1",
-          "score": 0.013071895424836602,
-          "raw_score": 0.013071895424836602,
+          "score": 0.008565310492505352,
+          "raw_score": 0.008565310492505352,
           "label": null,
           "reason": "SQuAD-style token overlap F1.",
           "metadata": {}
         },
         {
           "name": "bertscore",
-          "score": 0.29975178837776184,
-          "raw_score": 0.29975178837776184,
+          "score": 0.2902628183364868,
+          "raw_score": 0.2902628183364868,
           "label": null,
           "reason": "BERTScore F1 using model 'microsoft/deberta-xlarge-mnli'.",
           "metadata": {
@@ -206,8 +206,8 @@
         },
         {
           "name": "meteor",
-          "score": 0.04973474801061009,
-          "raw_score": 0.04973474801061009,
+          "score": 0.01712328767123288,
+          "raw_score": 0.01712328767123288,
           "label": null,
           "reason": "METEOR segment-level score.",
           "metadata": {}
@@ -217,7 +217,7 @@
           "score": 1.0,
           "raw_score": 5,
           "label": "pass",
-          "reason": "The actual answer is highly accurate and complete. While the expected answer is simple ('Direct manager'), the actual response correctly confirms this while providing a comprehensive and detailed breakdown of the entire approval workflow, including finance/accounting, which is necessary context for full correctness.",
+          "reason": "The actual answer is highly accurate, extremely detailed, and explicitly identifies the 'direct manager or supervisor' as the primary approver for the most common scenario (corporate travel claims), which satisfies the core requirement while providing helpful context.",
           "metadata": {
             "judge_provider": "http://localhost:11434/api/generate"
           }

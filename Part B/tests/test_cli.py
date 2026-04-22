@@ -1,6 +1,5 @@
 import argparse
 import io
-import json
 import sys
 import tempfile
 import unittest
@@ -49,6 +48,10 @@ def _write_single_case(path: Path) -> None:
         '{"id":"q1","input":"leave","expected":"14 days annual leave"}\n',
         encoding="utf-8",
     )
+
+
+def _write_fixture_rows(path: Path, rows: list[str]) -> None:
+    path.write_text("\n".join(rows) + "\n", encoding="utf-8")
 
 
 class _ExplodingEndpointClient(EndpointClient):
@@ -109,7 +112,7 @@ class CliRunTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp_dir:
             temp_path = Path(tmp_dir)
             input_path = temp_path / "cases.jsonl"
-            fixture_path = temp_path / "fixture.json"
+            fixture_path = temp_path / "fixture.jsonl"
             report_path = temp_path / "report.json"
 
             input_path.write_text(
@@ -122,14 +125,12 @@ class CliRunTests(unittest.TestCase):
                 + "\n",
                 encoding="utf-8",
             )
-            fixture_path.write_text(
-                json.dumps(
-                    {
-                        "leave": "14 days annual leave",
-                        "travel": "manager approval required",
-                    }
-                ),
-                encoding="utf-8",
+            _write_fixture_rows(
+                fixture_path,
+                [
+                    '{"id":"fixture-1","input":"leave","response":"14 days annual leave"}',
+                    '{"id":"fixture-2","input":"travel","response":"manager approval required"}',
+                ],
             )
 
             args = _make_args(

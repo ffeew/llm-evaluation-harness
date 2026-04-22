@@ -14,7 +14,7 @@ from llm_eval_harness.endpoint import (
     HttpEndpointClient,
     MockEndpointClient,
 )
-from llm_eval_harness.errors import ConfigurationError
+from llm_eval_harness.errors import ConfigurationError, EndpointInvocationError
 
 
 class _FakeHttpResponse:
@@ -31,6 +31,10 @@ class _FakeHttpResponse:
         return self.body.encode("utf-8")
 
 
+def _write_fixture_rows(path: Path, rows: list[str]) -> None:
+    path.write_text("\n".join(rows) + "\n", encoding="utf-8")
+
+
 class EndpointClientTests(unittest.TestCase):
     def test_http_endpoint_client_accepts_http_and_https_urls(self) -> None:
         for url in ("http://example.com", "https://example.com"):
@@ -44,18 +48,133 @@ class EndpointClientTests(unittest.TestCase):
 
     def test_mock_fixture_rejects_invalid_json_during_initialization(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
-            fixture_path = Path(tmp_dir) / "fixture.json"
-            fixture_path.write_text("{bad json\n", encoding="utf-8")
+            fixture_path = Path(tmp_dir) / "fixture.jsonl"
+            fixture_path.write_text(
+                '{"id":"q1","input":"leave","response":"14 days"\n',
+                encoding="utf-8",
+            )
 
             with self.assertRaisesRegex(
                 ConfigurationError,
-                "Mock fixture file contains invalid JSON",
+                "Mock fixture file contains invalid JSON on line 1",
             ):
                 MockEndpointClient(
                     url=f"mock://fixture?path={fixture_path}",
                     timeout=1.0,
                     retries=0,
                 )
+
+    def test_mock_fixture_rejects_missing_response_field(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            fixture_path = Path(tmp_dir) / "fixture.jsonl"
+            _write_fixture_rows(
+                fixture_path,
+                ['{"id":"q1","input":"leave"}'],
+            )
+
+            with self.assertRaisesRegex(
+                ConfigurationError,
+                "missing required field 'response'",
+            ):
+                MockEndpointClient(
+                    url=f"mock://fixture?path={fixture_path}",
+                    timeout=1.0,
+                    retries=0,
+                )
+
+    def test_mock_fixture_rejects_duplicate_ids(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            fixture_path = Path(tmp_dir) / "fixture.jsonl"
+            _write_fixture_rows(
+                fixture_path,
+                [
+                    '{"id":"q1","input":"leave","response":"14 days annual leave"}',
+                    '{"id":"q1","input":"travel","response":"Direct manager"}',
+                ],
+            )
+
+            with self.assertRaisesRegex(
+                ConfigurationError,
+                "duplicate id 'q1'",
+            ):
+                MockEndpointClient(
+                    url=f"mock://fixture?path={fixture_path}",
+                    timeout=1.0,
+                    retries=0,
+                )
+
+    def test_mock_fixture_rejects_duplicate_inputs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            fixture_path = Path(tmp_dir) / "fixture.jsonl"
+            _write_fixture_rows(
+                fixture_path,
+                [
+                    '{"id":"q1","input":"leave","response":"14 days annual leave"}',
+                    '{"id":"q2","input":"leave","response":"Direct manager"}',
+                ],
+            )
+
+            with self.assertRaisesRegex(
+                ConfigurationError,
+                "duplicate input 'leave'",
+            ):
+                MockEndpointClient(
+                    url=f"mock://fixture?path={fixture_path}",
+                    timeout=1.0,
+                    retries=0,
+                )
+
+    def test_mock_fixture_rejects_legacy_json_object(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            fixture_path = Path(tmp_dir) / "fixture.jsonl"
+            fixture_path.write_text('{"leave":"14 days annual leave"}\n', encoding="utf-8")
+
+            with self.assertRaisesRegex(
+                ConfigurationError,
+                "prompt-to-response JSON objects are not supported",
+            ):
+                MockEndpointClient(
+                    url=f"mock://fixture?path={fixture_path}",
+                    timeout=1.0,
+                    retries=0,
+                )
+
+    def test_mock_fixture_uses_default_for_unmapped_prompt(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            fixture_path = Path(tmp_dir) / "fixture.jsonl"
+            _write_fixture_rows(
+                fixture_path,
+                ['{"id":"q1","input":"leave","response":"14 days annual leave"}'],
+            )
+
+            client = MockEndpointClient(
+                url=f"mock://fixture?path={fixture_path}&default=fallback",
+                timeout=1.0,
+                retries=0,
+            )
+
+        response = client.generate("travel")
+        self.assertEqual(response.output_text, "fallback")
+
+    def test_mock_fixture_errors_for_unmapped_prompt_without_default(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            fixture_path = Path(tmp_dir) / "fixture.jsonl"
+            _write_fixture_rows(
+                fixture_path,
+                ['{"id":"q1","input":"leave","response":"14 days annual leave"}'],
+            )
+
+            client = MockEndpointClient(
+                url=f"mock://fixture?path={fixture_path}",
+                timeout=1.0,
+                retries=0,
+            )
+
+        with self.assertRaisesRegex(
+            EndpointInvocationError,
+            "No mock fixture response configured for input: 'travel'",
+        ):
+            client.generate("travel")
 
     def test_http_endpoint_client_uses_generic_request_payload_by_default(self) -> None:
         captured_requests: list[Request] = []

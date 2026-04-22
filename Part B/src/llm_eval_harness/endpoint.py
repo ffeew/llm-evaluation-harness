@@ -17,9 +17,11 @@ from llm_eval_harness.errors import ConfigurationError, EndpointInvocationError
 from llm_eval_harness.models import EndpointResponse
 
 type JsonObject = dict[str, object]
+type FixtureMapping = dict[str, str]
 type EndpointAdapterName = Literal["generic", "ollama"]
 HTTP_SCHEMES = {"http", "https"}
 SUPPORTED_ENDPOINT_ADAPTERS: tuple[EndpointAdapterName, ...] = ("generic", "ollama")
+FIXTURE_REQUIRED_FIELDS = ("id", "input", "response")
 
 
 @dataclass(frozen=True, slots=True)
@@ -116,7 +118,7 @@ class MockEndpointClient(EndpointClient):
         parsed = urlparse(url)
         self.mode = parsed.netloc or parsed.path.lstrip("/")
         self.query = parse_qs(parsed.query)
-        self.fixture_mapping: JsonObject | None = None
+        self.fixture_mapping: FixtureMapping | None = None
 
         if self.mode == "fixture":
             self.fixture_mapping = _load_mock_fixture(self.query)
@@ -257,7 +259,7 @@ def _parse_mock_size(query: dict[str, list[str]]) -> int:
     return size
 
 
-def _load_mock_fixture(query: dict[str, list[str]]) -> JsonObject:
+def _load_mock_fixture(query: dict[str, list[str]]) -> FixtureMapping:
     path_value = query.get("path", [])
     if not path_value:
         raise ConfigurationError("mock://fixture requires a 'path' query parameter.")
@@ -267,22 +269,124 @@ def _load_mock_fixture(query: dict[str, list[str]]) -> JsonObject:
         raise ConfigurationError(f"Mock fixture path does not exist: {mapping_path}")
 
     try:
-        with mapping_path.open("r", encoding="utf-8") as handle:
-            mapping_data: object = json.load(handle)
-    except JSONDecodeError as exc:
-        raise ConfigurationError(
-            f"Mock fixture file contains invalid JSON: {mapping_path}: {exc.msg}."
-        ) from exc
+        fixture_content = mapping_path.read_text(encoding="utf-8")
     except OSError as exc:
         raise ConfigurationError(f"Unable to read mock fixture file: {mapping_path}.") from exc
 
-    if not isinstance(mapping_data, dict):
-        raise ConfigurationError(f"Mock fixture file must contain a JSON object: {mapping_path}")
-
-    return mapping_data
+    return _parse_mock_fixture_jsonl(fixture_content, mapping_path)
 
 
-def _require_fixture_mapping(mapping: JsonObject | None) -> JsonObject:
+def _parse_mock_fixture_jsonl(content: str, mapping_path: Path) -> FixtureMapping:
+    if not content.strip():
+        raise ConfigurationError(f"Mock fixture file did not contain any rows: {mapping_path}")
+
+    _reject_legacy_fixture_mapping(content, mapping_path)
+
+    mapping: FixtureMapping = {}
+    seen_ids: set[str] = set()
+    for line_number, raw_line in enumerate(content.splitlines(), start=1):
+        record = _parse_fixture_record(raw_line, line_number, mapping_path)
+        fixture_id = _require_fixture_field(record, "id", line_number, mapping_path)
+        fixture_input = _require_fixture_field(record, "input", line_number, mapping_path)
+        fixture_response = _require_fixture_field(record, "response", line_number, mapping_path)
+
+        if fixture_id in seen_ids:
+            raise ConfigurationError(
+                f"Mock fixture file line {line_number} has a duplicate id {fixture_id!r}: "
+                f"{mapping_path}"
+            )
+        if fixture_input in mapping:
+            raise ConfigurationError(
+                f"Mock fixture file line {line_number} has a duplicate input {fixture_input!r}: "
+                f"{mapping_path}"
+            )
+
+        seen_ids.add(fixture_id)
+        mapping[fixture_input] = fixture_response
+
+    return mapping
+
+
+def _reject_legacy_fixture_mapping(content: str, mapping_path: Path) -> None:
+    try:
+        parsed_content: object = json.loads(content)
+    except JSONDecodeError:
+        return
+
+    if not _looks_like_legacy_fixture_mapping(parsed_content):
+        return
+
+    raise ConfigurationError(
+        "Mock fixture file must be JSONL with id, input, and response fields; "
+        f"prompt-to-response JSON objects are not supported: {mapping_path}"
+    )
+
+
+def _looks_like_legacy_fixture_mapping(parsed_content: object) -> bool:
+    if not isinstance(parsed_content, dict) or not parsed_content:
+        return False
+    if any(field_name in parsed_content for field_name in FIXTURE_REQUIRED_FIELDS):
+        return False
+    return all(isinstance(value, str) for value in parsed_content.values())
+
+
+def _parse_fixture_record(raw_line: str, line_number: int, mapping_path: Path) -> JsonObject:
+    line = raw_line.strip()
+    if not line:
+        raise ConfigurationError(
+            f"Mock fixture file line {line_number} is blank; blank lines are not allowed: "
+            f"{mapping_path}"
+        )
+
+    try:
+        record: object = json.loads(line)
+    except JSONDecodeError as exc:
+        raise ConfigurationError(
+            f"Mock fixture file contains invalid JSON on line {line_number}: "
+            f"{mapping_path}: {exc.msg}."
+        ) from exc
+
+    if not isinstance(record, dict):
+        raise ConfigurationError(
+            f"Mock fixture file line {line_number} must be a JSON object: {mapping_path}"
+        )
+    if _looks_like_legacy_fixture_mapping(record):
+        raise ConfigurationError(
+            "Mock fixture file must use JSONL rows with id, input, and response fields; "
+            f"prompt-to-response JSON objects are not supported: {mapping_path}"
+        )
+    return record
+
+
+def _require_fixture_field(
+    record: JsonObject,
+    field_name: str,
+    line_number: int,
+    mapping_path: Path,
+) -> str:
+    if field_name not in record:
+        raise ConfigurationError(
+            f"Mock fixture file line {line_number} is missing required field "
+            f"{field_name!r}: {mapping_path}"
+        )
+
+    value = record[field_name]
+    if not isinstance(value, str):
+        raise ConfigurationError(
+            f"Mock fixture file line {line_number} field {field_name!r} must be a string: "
+            f"{mapping_path}"
+        )
+
+    normalized_value = value.strip()
+    if not normalized_value:
+        raise ConfigurationError(
+            f"Mock fixture file line {line_number} field {field_name!r} must not be empty: "
+            f"{mapping_path}"
+        )
+    return normalized_value
+
+
+def _require_fixture_mapping(mapping: FixtureMapping | None) -> FixtureMapping:
     if mapping is None:
         raise ConfigurationError("mock://fixture requires a loaded fixture mapping.")
     return mapping

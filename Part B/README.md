@@ -63,20 +63,19 @@ uv run llm-eval-harness list-evaluators
 Run a deterministic local example with a fixture-backed mock endpoint:
 
 ```bash
-cat > fixture.json <<'EOF'
-{
-  "What is the leave policy?": "14 days annual leave",
-  "Who approves travel claims?": "Direct manager"
-}
+cat > fixture.jsonl <<'EOF'
+{"id":"fixture-1","input":"What is the leave policy?","response":"14 days annual leave"}
+{"id":"fixture-2","input":"Who approves travel claims?","response":"Direct manager"}
 EOF
 
 uv run llm-eval-harness run \
   --input test_cases.jsonl \
-  --endpoint-url "mock://fixture?path=fixture.json"
+  --endpoint-url "mock://fixture?path=fixture.jsonl"
 ```
 
-Use this when you want a stable local run with meaningful scores. The fixture keys must match the
-`input` field values exactly. The fixture `path` can be relative to your current working directory or absolute.
+Use this when you want a stable local run with meaningful scores. Each fixture row must include
+`id`, `input`, and `response`, and the fixture `input` values must match the test case `input`
+field values exactly. The fixture `path` can be relative to your current working directory or absolute.
 
 Run a smoke test with the built-in default endpoint:
 
@@ -161,9 +160,9 @@ The JSON report has this top-level shape:
 
 ```json
 {
-  "run": {},
-  "summary": {},
-  "cases": []
+	"run": {},
+	"summary": {},
+	"cases": []
 }
 ```
 
@@ -282,18 +281,6 @@ This exercises every built-in evaluator in one run. It assumes you have already 
 optional stack above, downloaded the METEOR corpora, and have an endpoint/model that can serve both
 the main generation call and the `llm_judge` rubric prompt.
 
-Run `llm_judge` against a separate endpoint:
-
-```bash
-uv run llm-eval-harness run \
-  --input test_cases.jsonl \
-  --endpoint-url http://localhost:11434/api/generate \
-  --endpoint-adapter ollama \
-  --endpoint-model gemma4 \
-  --evaluators exact_match,token_f1,llm_judge \
-  --judge-endpoint-url http://localhost:11434/api/generate
-```
-
 If you omit `--judge-endpoint-adapter` or `--judge-endpoint-model`, the judge endpoint inherits the
 main endpoint adapter and model settings.
 
@@ -324,7 +311,7 @@ The harness includes built-in mock endpoints for local testing:
 - `mock://echo` returns the prompt unchanged
 - `mock://fixed?text=...` returns one fixed response for every case
 - `mock://error?message=...` raises a mock endpoint failure
-- `mock://fixture?path=...` loads prompt-to-response mappings from a JSON object
+- `mock://fixture?path=...` loads prompt-to-response mappings from a JSONL file with `id`, `input`, and `response` fields
 
 `mock://fixture` also accepts an optional `default` query parameter to use when a prompt is not found.
 Without `default`, an unmapped prompt becomes an endpoint failure for that case.
