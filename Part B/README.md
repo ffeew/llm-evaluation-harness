@@ -37,6 +37,20 @@ uv sync --all-extras
 uv run python -m nltk.downloader wordnet omw-1.4
 ```
 
+## Test
+
+Run the full unit test suite:
+
+```bash
+uv run python -m unittest
+```
+
+Run the core CLI and endpoint unit tests while iterating:
+
+```bash
+uv run python -m unittest tests.test_cli tests.test_endpoint
+```
+
 ## Run
 
 Input is JSONL with `id`, `input`, and `expected` fields:
@@ -52,15 +66,27 @@ List built-in evaluators:
 uv run llm-eval-harness list-evaluators
 ```
 
-Run against a model endpoint:
+Run with the default mock endpoint:
+
+```bash
+uv run llm-eval-harness run \
+  --input test_cases.jsonl
+```
+
+By default this runs `exact_match` and `token_f1`. Optional evaluators such as `bertscore`, `meteor`, and `llm_judge` must be selected explicitly.
+The harness can record multiple evaluator scores, but one `primary_evaluator` decides whether each
+test case passes and therefore drives the headline pass rate in the report. If you do not set
+`--primary-evaluator`, it defaults to `exact_match`.
+If you do not set `--endpoint-url`, the harness uses the built-in `mock://random` endpoint. Pass an
+explicit `http(s)` URL when you want to hit a live endpoint instead.
+
+Run against a model endpoint with the generic adapter:
 
 ```bash
 uv run llm-eval-harness run \
   --input test_cases.jsonl \
   --endpoint-url https://example.internal/generate
 ```
-
-By default this runs `exact_match` and `token_f1`. Optional evaluators such as `bertscore`, `meteor`, and `llm_judge` must be selected explicitly.
 
 Run against an Ollama-compatible endpoint:
 
@@ -75,6 +101,21 @@ uv run llm-eval-harness run \
 Use `--judge-endpoint-url` to run `llm_judge` against a separate model endpoint. If you do not
 set `--judge-endpoint-adapter` or `--judge-endpoint-model`, the judge endpoint inherits the main
 endpoint adapter and model configuration.
+
+Run the most comprehensive built-in evaluation setup:
+
+```bash
+uv run llm-eval-harness run \
+  --input test_cases.jsonl \
+  --endpoint-url http://localhost:11434/api/generate \
+  --endpoint-adapter ollama \
+  --endpoint-model gemma4 \
+  --evaluators exact_match,token_f1,bertscore,meteor,llm_judge \
+  --judge-endpoint-url http://localhost:11434/api/generate
+```
+
+This example exercises every built-in evaluator. It assumes you have already installed the optional
+dependencies with `uv sync --all-extras` and downloaded the METEOR resources.
 
 Run against a mock fixture:
 
@@ -95,6 +136,9 @@ uv run llm-eval-harness run \
   --threshold token_f1=0.8
 ```
 
+Use this when you want pass/fail to be based on `token_f1` instead of strict `exact_match`. A
+threshold is required because continuous evaluators do not have an implicit pass/fail cutoff.
+
 Opt into BERTScore after installing the extra dependency group:
 
 ```bash
@@ -104,10 +148,46 @@ uv run llm-eval-harness run \
   --evaluators exact_match,token_f1,bertscore
 ```
 
-The `generic` adapter sends `{"input": "..."}` over `POST` and accepts plain text or JSON with one
-of `output`, `response`, `text`, `content`, `result`, or `choices[0].message.content` /
-`choices[0].text`. The `ollama` adapter sends `{"model": "...", "prompt": "...", "stream":
-false}` and expects the generated text in the JSON `response` field.
+### Endpoint Adapters
+
+If you do not set `--endpoint-url`, the harness uses the built-in `mock://random` endpoint.
+If you pass an `http(s)` endpoint URL without `--endpoint-adapter`, the harness uses the built-in
+`generic` adapter.
+
+- Request: `POST` JSON to `--endpoint-url` with body `{"input": "<prompt>"}`.
+- Accepted success responses:
+  - plain text response body
+  - JSON string response body
+  - JSON object with one of `output`, `response`, `text`, `content`, `result`, or
+    `choices[0].message.content` / `choices[0].text`
+- Error handling: a JSON object with an `error` field is treated as an endpoint failure for that
+  test case.
+
+For Ollama-style `/api/generate` endpoints, use `--endpoint-adapter ollama` and provide
+`--endpoint-model`.
+
+- Request: `POST` JSON `{"model": "<model>", "prompt": "<prompt>", "stream": false}`.
+- Accepted success response: JSON object with a string `response` field.
+- Judge endpoints inherit the main adapter and model unless `--judge-endpoint-adapter` or
+  `--judge-endpoint-model` is set explicitly.
+
+### Adding a Built-In Adapter
+
+Adapters are code-level extensions, not a runtime plugin system.
+
+To add a new built-in HTTP adapter for another serving stack:
+
+1. Extend `EndpointAdapterName` and `SUPPORTED_ENDPOINT_ADAPTERS` in
+   `src/llm_eval_harness/endpoint.py`.
+2. Add adapter-specific validation and request/response handling in
+   `src/llm_eval_harness/endpoint.py`, primarily in `_validate_http_adapter`,
+   `_build_request_payload`, and `_extract_output`.
+3. Ensure the CLI exposes the adapter through `--endpoint-adapter` and
+   `--judge-endpoint-adapter` in `src/llm_eval_harness/cli.py`.
+4. Add unit coverage for the adapter request payload, response parsing, and any required config in
+   `tests/test_endpoint.py` and `tests/test_cli.py`.
+5. Update the README examples if the new adapter requires additional flags or a different wire
+   contract.
 
 Reports include per-case anomalies plus summary-level `anomaly_summaries` keyed by anomaly type,
 with counts and affected case ids. The report `run` section also records the effective endpoint

@@ -10,7 +10,13 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from llm_eval_harness.cli import _evaluate_case, build_parser, main, run_harness
+from llm_eval_harness.cli import (
+    DEFAULT_ENDPOINT_URL,
+    _evaluate_case,
+    build_parser,
+    main,
+    run_harness,
+)
 from llm_eval_harness.endpoint import EndpointClient, EndpointRequestAdapter
 from llm_eval_harness.errors import ConfigurationError
 from llm_eval_harness.evaluators.exact_match import ExactMatchEvaluator
@@ -20,7 +26,7 @@ from llm_eval_harness.models import EndpointResponse, TestCase
 def _make_args(**overrides: object) -> argparse.Namespace:
     defaults: dict[str, object] = {
         "input": "",
-        "endpoint_url": "",
+        "endpoint_url": DEFAULT_ENDPOINT_URL,
         "evaluators": "exact_match",
         "primary_evaluator": "exact_match",
         "threshold": [],
@@ -70,7 +76,7 @@ class _StaticEndpointClient(EndpointClient):
 
 
 class CliRunTests(unittest.TestCase):
-    def test_default_run_uses_lightweight_evaluators(self) -> None:
+    def test_default_run_uses_mock_endpoint_and_lightweight_evaluators(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             temp_path = Path(tmp_dir)
             input_path = temp_path / "cases.jsonl"
@@ -82,18 +88,22 @@ class CliRunTests(unittest.TestCase):
                     "run",
                     "--input",
                     str(input_path),
-                    "--endpoint-url",
-                    "mock://echo",
                     "--report",
                     str(report_path),
                 ]
             )
 
             report = run_harness(args)
+            self.assertEqual(args.endpoint_url, DEFAULT_ENDPOINT_URL)
+            self.assertEqual(report["run"]["endpoint_url"], DEFAULT_ENDPOINT_URL)
             self.assertEqual(report["run"]["selected_evaluators"], ["exact_match", "token_f1"])
             self.assertEqual(report["run"]["timeout_seconds"], 60.0)
             self.assertEqual(report["run"]["retries"], 1)
             self.assertTrue(report_path.exists())
+
+    def test_parser_defaults_endpoint_url_to_builtin_mock_endpoint(self) -> None:
+        args = build_parser().parse_args(["run", "--input", "cases.jsonl"])
+        self.assertEqual(args.endpoint_url, DEFAULT_ENDPOINT_URL)
 
     def test_run_with_mock_fixture_and_primary_threshold(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:

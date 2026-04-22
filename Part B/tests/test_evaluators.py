@@ -6,7 +6,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from llm_eval_harness.endpoint import EndpointClient
-from llm_eval_harness.evaluators.bertscore import BERTScoreEvaluator
+from llm_eval_harness.evaluators.bertscore import (
+    BERTScoreEvaluator,
+    _normalize_scorer_tokenizer_max_length,
+)
 from llm_eval_harness.evaluators.exact_match import ExactMatchEvaluator
 from llm_eval_harness.evaluators.llm_judge import LLMJudgeEvaluator
 from llm_eval_harness.evaluators.meteor import MeteorEvaluator
@@ -37,6 +40,27 @@ class _FakeBERTScorer:
     ) -> tuple[object, object, list[float]]:
         del predictions, references
         return None, None, [0.875]
+
+
+class _FakeTokenizer:
+    def __init__(self, model_max_length: object) -> None:
+        self.model_max_length = model_max_length
+
+
+class _FakeModelConfig:
+    def __init__(self, max_position_embeddings: int | None) -> None:
+        self.max_position_embeddings = max_position_embeddings
+
+
+class _FakeModel:
+    def __init__(self, max_position_embeddings: int | None) -> None:
+        self.config = _FakeModelConfig(max_position_embeddings)
+
+
+class _FakeRuntimeBERTScorer(_FakeBERTScorer):
+    def __init__(self, model_max_length: object, max_position_embeddings: int | None) -> None:
+        self._tokenizer = _FakeTokenizer(model_max_length)
+        self._model = _FakeModel(max_position_embeddings)
 
 
 class EvaluatorTests(unittest.TestCase):
@@ -74,6 +98,27 @@ class EvaluatorTests(unittest.TestCase):
         evaluator.validate()
         result = evaluator.evaluate(self.case, "14 days annual leave")
         self.assertAlmostEqual(result.score or 0.0, 0.875)
+
+    def test_bertscore_normalizes_oversized_tokenizer_max_length(self) -> None:
+        scorer = _FakeRuntimeBERTScorer(10**30, 512)
+
+        _normalize_scorer_tokenizer_max_length(scorer)
+
+        self.assertEqual(scorer._tokenizer.model_max_length, 512)
+
+    def test_bertscore_preserves_valid_tokenizer_max_length(self) -> None:
+        scorer = _FakeRuntimeBERTScorer(256, 512)
+
+        _normalize_scorer_tokenizer_max_length(scorer)
+
+        self.assertEqual(scorer._tokenizer.model_max_length, 256)
+
+    def test_bertscore_keeps_tokenizer_max_length_when_model_capacity_is_invalid(self) -> None:
+        scorer = _FakeRuntimeBERTScorer(10**30, None)
+
+        _normalize_scorer_tokenizer_max_length(scorer)
+
+        self.assertEqual(scorer._tokenizer.model_max_length, 10**30)
 
     def test_llm_judge_maps_score_three_to_abstain(self) -> None:
         evaluator = LLMJudgeEvaluator(

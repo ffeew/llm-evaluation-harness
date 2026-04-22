@@ -1,0 +1,231 @@
+{
+  "run": {
+    "generated_at": "2026-04-22T16:25:04.289121+00:00",
+    "input_path": "test_cases.jsonl",
+    "endpoint_url": "http://localhost:11434/api/generate",
+    "endpoint_adapter": "ollama",
+    "endpoint_model": "gemma4",
+    "timeout_seconds": 60.0,
+    "retries": 1,
+    "judge_endpoint_url": "http://localhost:11434/api/generate",
+    "judge_endpoint_adapter": "ollama",
+    "judge_endpoint_model": "gemma4",
+    "report_path": "llm_eval_report.json",
+    "selected_evaluators": [
+      "exact_match",
+      "token_f1",
+      "bertscore",
+      "meteor",
+      "llm_judge"
+    ],
+    "thresholds": {}
+  },
+  "summary": {
+    "total_cases": 2,
+    "passes": 0,
+    "pass_rate": 0.0,
+    "endpoint_failures": 0,
+    "primary_evaluator": "exact_match",
+    "failures": [
+      {
+        "id": "q1",
+        "reason": "Normalized prediction did not match the normalized reference."
+      },
+      {
+        "id": "q2",
+        "reason": "Normalized prediction did not match the normalized reference."
+      }
+    ],
+    "evaluator_summaries": {
+      "exact_match": {
+        "count": 2,
+        "average_score": 0.0,
+        "labels": {
+          "pass": 0,
+          "fail": 2,
+          "abstain": 0
+        },
+        "errors": 0
+      },
+      "token_f1": {
+        "count": 2,
+        "average_score": 0.017117958294428883,
+        "labels": {
+          "pass": 0,
+          "fail": 0,
+          "abstain": 0
+        },
+        "errors": 0
+      },
+      "bertscore": {
+        "count": 2,
+        "average_score": 0.3276152163743973,
+        "labels": {
+          "pass": 0,
+          "fail": 0,
+          "abstain": 0
+        },
+        "errors": 0
+      },
+      "meteor": {
+        "count": 2,
+        "average_score": 0.03555113468906573,
+        "labels": {
+          "pass": 0,
+          "fail": 0,
+          "abstain": 0
+        },
+        "errors": 0
+      },
+      "llm_judge": {
+        "count": 2,
+        "average_score": 0.5,
+        "labels": {
+          "pass": 1,
+          "fail": 1,
+          "abstain": 0
+        },
+        "errors": 0
+      }
+    },
+    "anomaly_count": 1,
+    "anomaly_summaries": {
+      "evaluator_disagreement": {
+        "count": 1,
+        "case_ids": [
+          "q2"
+        ]
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "q1",
+      "input": "What is the leave policy?",
+      "expected": "14 days annual leave",
+      "endpoint": {
+        "status": "ok",
+        "output_text": "I cannot provide your specific company's leave policy, as policies vary greatly between employers and locations.\n\n**To find out your accurate leave policy, you should check one of the following resources:**\n\n1. **Employee Handbook:** This is the primary document that details company policies.\n2. **Internal HR Portal/Intranet:** Most companies have a dedicated HR section online where policies are stored.\n3. **Your Manager or HR Department:** They are the best source for clarification and exceptions.\n\n***\n\n### \ud83d\udca1 General Categories of Leave (What you will likely find):\n\nWhile I don't know your details, most companies categorize leave into these types:\n\n* **Vacation Time (PTO):** Paid time off for rest and recreation.\n* **Sick Leave:** Paid time off for illness or medical appointments.\n* **Personal Days:** Time off for non-medical or non-vacation reasons (sometimes pooled with PTO).\n* **Parental/Family Leave:** Leave for new parents, adoption, or caring for immediate family members (often protected by law).\n* **Sabbatical Leave:** Extended, unpaid leave often offered after a long period of service.\n\n**If you have a specific question (e.g., \"How much PTO do I get after 5 years?\"), I can provide general information, but for policy details, please consult your internal company documents.**",
+        "attempts": 1,
+        "latency_ms": 13508.523,
+        "provider": "http://localhost:11434/api/generate"
+      },
+      "response": "I cannot provide your specific company's leave policy, as policies vary greatly between employers and locations.\n\n**To find out your accurate leave policy, you should check one of the following resources:**\n\n1. **Employee Handbook:** This is the primary document that details company policies.\n2. **Internal HR Portal/Intranet:** Most companies have a dedicated HR section online where policies are stored.\n3. **Your Manager or HR Department:** They are the best source for clarification and exceptions.\n\n***\n\n### \ud83d\udca1 General Categories of Leave (What you will likely find):\n\nWhile I don't know your details, most companies categorize leave into these types:\n\n* **Vacation Time (PTO):** Paid time off for rest and recreation.\n* **Sick Leave:** Paid time off for illness or medical appointments.\n* **Personal Days:** Time off for non-medical or non-vacation reasons (sometimes pooled with PTO).\n* **Parental/Family Leave:** Leave for new parents, adoption, or caring for immediate family members (often protected by law).\n* **Sabbatical Leave:** Extended, unpaid leave often offered after a long period of service.\n\n**If you have a specific question (e.g., \"How much PTO do I get after 5 years?\"), I can provide general information, but for policy details, please consult your internal company documents.**",
+      "evaluators": [
+        {
+          "name": "exact_match",
+          "score": 0.0,
+          "raw_score": false,
+          "label": "fail",
+          "reason": "Normalized prediction did not match the normalized reference.",
+          "metadata": {
+            "normalized_prediction": "i cannot provide your specific companys leave policy as policies vary greatly between employers and locations to find out your accurate leave policy you should check one of following resources 1 employee handbook this is primary document that details company policies 2 internal hr portalintranet most companies have dedicated hr section online where policies are stored 3 your manager or hr department they are best source for clarification and exceptions \ud83d\udca1 general categories of leave what you will likely find while i dont know your details most companies categorize leave into these types vacation time pto paid time off for rest and recreation sick leave paid time off for illness or medical appointments personal days time off for nonmedical or nonvacation reasons sometimes pooled with pto parentalfamily leave leave for new parents adoption or caring for immediate family members often protected by law sabbatical leave extended unpaid leave often offered after long period of service if you have specific question eg how much pto do i get after 5 years i can provide general information but for policy details please consult your internal company documents",
+            "normalized_reference": "14 days annual leave"
+          }
+        },
+        {
+          "name": "token_f1",
+          "score": 0.021164021164021166,
+          "raw_score": 0.021164021164021166,
+          "label": null,
+          "reason": "SQuAD-style token overlap F1.",
+          "metadata": {}
+        },
+        {
+          "name": "bertscore",
+          "score": 0.3554786443710327,
+          "raw_score": 0.3554786443710327,
+          "label": null,
+          "reason": "BERTScore F1 using model 'microsoft/deberta-xlarge-mnli'.",
+          "metadata": {
+            "model_type": "microsoft/deberta-xlarge-mnli"
+          }
+        },
+        {
+          "name": "meteor",
+          "score": 0.02136752136752137,
+          "raw_score": 0.02136752136752137,
+          "label": null,
+          "reason": "METEOR segment-level score.",
+          "metadata": {}
+        },
+        {
+          "name": "llm_judge",
+          "score": 0.0,
+          "raw_score": 1,
+          "label": "fail",
+          "reason": "The actual answer fails completely to provide the specific policy information ('14 days annual leave') required by the expected answer. It provides a disclaimer and general advice, which is contradictory to the specific factual answer expected.",
+          "metadata": {
+            "judge_provider": "http://localhost:11434/api/generate"
+          }
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "id": "q2",
+      "input": "Who approves travel claims?",
+      "expected": "Direct manager",
+      "endpoint": {
+        "status": "ok",
+        "output_text": "The approval process for travel claims varies significantly depending on the specific organization (whether it's a large corporation, a government agency, or a small business) and the amount of money involved.\n\nHowever, I can give you a general breakdown of who is most likely involved in the approval process:\n\n---\n\n### 1. The First Layer of Approval (The Immediate Approver)\n\n* **Your Direct Manager or Supervisor:** In most companies, your immediate manager is the first point of approval. They verify that the trip was necessary, that the expenses claimed are related to company business, and that the billing seems reasonable.\n    * **Action:** They approve the claim's legitimacy and adherence to company policy.\n\n### 2. The Second Layer of Approval (Policy and Oversight)\n\n* **Department Head or Director:** If the claim is exceptionally large, or if the policy dictates multiple levels of approval, your department head may need to sign off.\n* **HR Department (Human Resources):** While HR rarely processes the *payment*, they are responsible for maintaining and communicating the travel expense policy. They are a good resource if you are unsure about *what* you are allowed to claim.\n\n### 3. The Final Gatekeeper (The Payment Authority)\n\n* **The Accounting or Finance Department:** Regardless of who approves the policy, the Finance/Accounting department is the group that reviews the claim for **financial compliance** (ensuring receipts are attached, the figures balance, and the company has budget for the payout).\n    * **Action:** They ensure the claim can be processed and paid out.\n\n---\n\n### \ud83d\udd0e The Best Way to Know For Sure\n\nSince the answer is entirely company-specific, the quickest and most accurate way to find out is to consult these internal resources:\n\n1. **The Company Intranet/Internal Policy Handbook:** This is where your company's official travel and expense policy should be located.\n2. **The Expense Reporting Platform:** If your company uses software like Concur, Expensify, or similar tools, the system itself usually dictates the required approval flow (e.g., \"Requires Manager Approval\" > \"Requires Finance Review\").\n3. **Ask Your Manager or HR:** If all else fails, simply asking your direct manager or the HR/Finance department is the definitive way to get the correct protocol.",
+        "attempts": 1,
+        "latency_ms": 22171.095,
+        "provider": "http://localhost:11434/api/generate"
+      },
+      "response": "The approval process for travel claims varies significantly depending on the specific organization (whether it's a large corporation, a government agency, or a small business) and the amount of money involved.\n\nHowever, I can give you a general breakdown of who is most likely involved in the approval process:\n\n---\n\n### 1. The First Layer of Approval (The Immediate Approver)\n\n* **Your Direct Manager or Supervisor:** In most companies, your immediate manager is the first point of approval. They verify that the trip was necessary, that the expenses claimed are related to company business, and that the billing seems reasonable.\n    * **Action:** They approve the claim's legitimacy and adherence to company policy.\n\n### 2. The Second Layer of Approval (Policy and Oversight)\n\n* **Department Head or Director:** If the claim is exceptionally large, or if the policy dictates multiple levels of approval, your department head may need to sign off.\n* **HR Department (Human Resources):** While HR rarely processes the *payment*, they are responsible for maintaining and communicating the travel expense policy. They are a good resource if you are unsure about *what* you are allowed to claim.\n\n### 3. The Final Gatekeeper (The Payment Authority)\n\n* **The Accounting or Finance Department:** Regardless of who approves the policy, the Finance/Accounting department is the group that reviews the claim for **financial compliance** (ensuring receipts are attached, the figures balance, and the company has budget for the payout).\n    * **Action:** They ensure the claim can be processed and paid out.\n\n---\n\n### \ud83d\udd0e The Best Way to Know For Sure\n\nSince the answer is entirely company-specific, the quickest and most accurate way to find out is to consult these internal resources:\n\n1. **The Company Intranet/Internal Policy Handbook:** This is where your company's official travel and expense policy should be located.\n2. **The Expense Reporting Platform:** If your company uses software like Concur, Expensify, or similar tools, the system itself usually dictates the required approval flow (e.g., \"Requires Manager Approval\" > \"Requires Finance Review\").\n3. **Ask Your Manager or HR:** If all else fails, simply asking your direct manager or the HR/Finance department is the definitive way to get the correct protocol.",
+      "evaluators": [
+        {
+          "name": "exact_match",
+          "score": 0.0,
+          "raw_score": false,
+          "label": "fail",
+          "reason": "Normalized prediction did not match the normalized reference.",
+          "metadata": {
+            "normalized_prediction": "approval process for travel claims varies significantly depending on specific organization whether its large corporation government agency or small business and amount of money involved however i can give you general breakdown of who is most likely involved in approval process 1 first layer of approval immediate approver your direct manager or supervisor in most companies your immediate manager is first point of approval they verify that trip was necessary that expenses claimed are related to company business and that billing seems reasonable action they approve claims legitimacy and adherence to company policy 2 second layer of approval policy and oversight department head or director if claim is exceptionally large or if policy dictates multiple levels of approval your department head may need to sign off hr department human resources while hr rarely processes payment they are responsible for maintaining and communicating travel expense policy they are good resource if you are unsure about what you are allowed to claim 3 final gatekeeper payment authority accounting or finance department regardless of who approves policy financeaccounting department is group that reviews claim for financial compliance ensuring receipts are attached figures balance and company has budget for payout action they ensure claim can be processed and paid out \ud83d\udd0e best way to know for sure since answer is entirely companyspecific quickest and most accurate way to find out is to consult these internal resources 1 company intranetinternal policy handbook this is where your companys official travel and expense policy should be located 2 expense reporting platform if your company uses software like concur expensify or similar tools system itself usually dictates required approval flow eg requires manager approval requires finance review 3 ask your manager or hr if all else fails simply asking your direct manager or hrfinance department is definitive way to get correct protocol",
+            "normalized_reference": "direct manager"
+          }
+        },
+        {
+          "name": "token_f1",
+          "score": 0.013071895424836602,
+          "raw_score": 0.013071895424836602,
+          "label": null,
+          "reason": "SQuAD-style token overlap F1.",
+          "metadata": {}
+        },
+        {
+          "name": "bertscore",
+          "score": 0.29975178837776184,
+          "raw_score": 0.29975178837776184,
+          "label": null,
+          "reason": "BERTScore F1 using model 'microsoft/deberta-xlarge-mnli'.",
+          "metadata": {
+            "model_type": "microsoft/deberta-xlarge-mnli"
+          }
+        },
+        {
+          "name": "meteor",
+          "score": 0.04973474801061009,
+          "raw_score": 0.04973474801061009,
+          "label": null,
+          "reason": "METEOR segment-level score.",
+          "metadata": {}
+        },
+        {
+          "name": "llm_judge",
+          "score": 1.0,
+          "raw_score": 5,
+          "label": "pass",
+          "reason": "The actual answer is highly accurate and complete. While the expected answer is simple ('Direct manager'), the actual response correctly confirms this while providing a comprehensive and detailed breakdown of the entire approval workflow, including finance/accounting, which is necessary context for full correctness.",
+          "metadata": {
+            "judge_provider": "http://localhost:11434/api/generate"
+          }
+        }
+      ],
+      "anomalies": [
+        "evaluator_disagreement"
+      ]
+    }
+  ]
+}

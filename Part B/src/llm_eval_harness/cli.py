@@ -49,6 +49,7 @@ from llm_eval_harness.reporting import (
 )
 
 DEFAULT_REPORT_PATH = "llm_eval_report.json"
+DEFAULT_ENDPOINT_URL = "mock://random"
 DEFAULT_EVALUATORS = ["exact_match", "token_f1"]
 MAX_RESPONSE_CHARS = 5000
 type EvaluatorFactory = Callable[[], Evaluator]
@@ -63,8 +64,10 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument("--input", required=True, help="Path to the JSONL test file.")
     run_parser.add_argument(
         "--endpoint-url",
-        required=True,
-        help="Model endpoint URL (http(s):// or mock://).",
+        default=DEFAULT_ENDPOINT_URL,
+        help=(
+            "Model endpoint URL (http(s):// or mock://). Defaults to the built-in mock endpoint."
+        ),
     )
     run_parser.add_argument(
         "--endpoint-adapter",

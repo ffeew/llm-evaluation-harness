@@ -1,7 +1,7 @@
 """BERTScore evaluator integration."""
 
 from collections.abc import Sequence
-from typing import Protocol
+from typing import Protocol, cast
 
 from llm_eval_harness.errors import ConfigurationError, EvaluatorError
 from llm_eval_harness.evaluators.base import Evaluator
@@ -17,6 +17,12 @@ class SupportsToList(Protocol):
 
 
 type ScoreValue = SupportsToList | Sequence[float] | float
+
+
+class TokenizerProtocol(Protocol):
+    """Describe the tokenizer attribute used for BERTScore truncation."""
+
+    model_max_length: object
 
 
 class BERTScorerProtocol(Protocol):
@@ -48,6 +54,7 @@ class BERTScoreEvaluator(Evaluator):
     def validate(self) -> None:
         """Initialize the scorer dependency if needed."""
         if self._scorer is not None:
+            _normalize_scorer_tokenizer_max_length(self._scorer)
             return
         try:
             from bert_score import BERTScorer
@@ -63,6 +70,7 @@ class BERTScoreEvaluator(Evaluator):
                 lang="en",
                 rescale_with_baseline=False,
             )
+            _normalize_scorer_tokenizer_max_length(self._scorer)
         except Exception as exc:  # pragma: no cover - depends on local model/runtime availability
             raise ConfigurationError(
                 "BERTScore could not initialize. Ensure the model is available in the "
@@ -105,3 +113,32 @@ def _scalarize_tolist(value: float | list[float]) -> float:
             raise EvaluatorError("BERTScore returned an empty score sequence.")
         return float(value[0])
     return float(value)
+
+
+def _normalize_scorer_tokenizer_max_length(scorer: object) -> None:
+    tokenizer_obj: object = getattr(scorer, "_tokenizer", None)
+    if tokenizer_obj is None:
+        return
+
+    model_obj: object = getattr(scorer, "_model", None)
+    config_obj: object = getattr(model_obj, "config", None)
+    model_capacity = _coerce_positive_int(getattr(config_obj, "max_position_embeddings", None))
+    if model_capacity is None:
+        return
+
+    tokenizer = cast("TokenizerProtocol", tokenizer_obj)
+    if _should_clamp_model_max_length(tokenizer.model_max_length, model_capacity):
+        tokenizer.model_max_length = model_capacity
+
+
+def _should_clamp_model_max_length(current_limit: object, model_capacity: int) -> bool:
+    normalized_limit = _coerce_positive_int(current_limit)
+    if normalized_limit is None:
+        return True
+    return normalized_limit > model_capacity
+
+
+def _coerce_positive_int(value: object) -> int | None:
+    if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
+        return None
+    return value
