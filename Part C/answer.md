@@ -1,0 +1,7 @@
+# Part C Answer
+
+First, I would verify that retrieval is operating over the correct search surface. Because ingest and publish are separate, an up-to-date document can still be invisible if `active_release_id` was not flipped. For failing requests, I would use the returned `trace_id` to inspect the audit envelope, confirm the served `corpus_release_id`, compare it with the newest validated release, and review effective RBAC and metadata filters, retrieved chunk IDs, reranked chunk IDs, and scores. Then I would read the top chunks to see whether the miss came from the wrong release, an over-restrictive filter, or weak ranking.
+
+Second, I would inspect ingestion for the affected documents. I would compare the source file with the extracted text and stored chunks in the active release, confirm whether Docling, Tika, or PaddleOCR handled it, and review extraction confidence, reading order, and table extraction. That would show whether parser errors, bad OCR, chunking, or stale embeddings made a correct source document a poor retrieval target.
+
+Third, I would test whether answer generation stayed grounded in the retrieved evidence. I would compare the final answer and citations with the retrieved chunks, review the prompt and model version for those traces, and replay a small failing set through the Part B evaluation harness to see whether the model ignored supporting evidence, failed to abstain on conflicting chunks, or hallucinated despite correct retrieval.
