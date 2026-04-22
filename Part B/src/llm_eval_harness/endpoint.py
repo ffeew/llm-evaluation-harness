@@ -6,6 +6,7 @@ import string
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from json import JSONDecodeError
 from pathlib import Path
 from typing import Literal
 from urllib.error import HTTPError, URLError
@@ -115,6 +116,10 @@ class MockEndpointClient(EndpointClient):
         parsed = urlparse(url)
         self.mode = parsed.netloc or parsed.path.lstrip("/")
         self.query = parse_qs(parsed.query)
+        self.fixture_mapping: JsonObject | None = None
+
+        if self.mode == "fixture":
+            self.fixture_mapping = _load_mock_fixture(self.query)
 
     def generate(self, prompt: str) -> EndpointResponse:
         """Return a mock response for the supplied prompt."""
@@ -140,17 +145,7 @@ class MockEndpointClient(EndpointClient):
         if self.mode == "error":
             raise EndpointInvocationError(self.query.get("message", ["mock endpoint failure"])[0])
         if self.mode == "fixture":
-            path_value = self.query.get("path", [])
-            if not path_value:
-                raise ConfigurationError("mock://fixture requires a 'path' query parameter.")
-            mapping_path = Path(path_value[0])
-            if not mapping_path.exists():
-                raise ConfigurationError(f"Mock fixture path does not exist: {mapping_path}")
-            with mapping_path.open("r", encoding="utf-8") as handle:
-                mapping_data: object = json.load(handle)
-            if not isinstance(mapping_data, dict):
-                raise ConfigurationError("Mock fixture file must contain a JSON object.")
-            mapping: JsonObject = mapping_data
+            mapping = _require_fixture_mapping(self.fixture_mapping)
             mapped_response = mapping.get(prompt)
             if isinstance(mapped_response, str):
                 return mapped_response
@@ -260,6 +255,37 @@ def _parse_mock_size(query: dict[str, list[str]]) -> int:
     if size < 0:
         raise ConfigurationError("mock://random size must be zero or greater.")
     return size
+
+
+def _load_mock_fixture(query: dict[str, list[str]]) -> JsonObject:
+    path_value = query.get("path", [])
+    if not path_value:
+        raise ConfigurationError("mock://fixture requires a 'path' query parameter.")
+
+    mapping_path = Path(path_value[0])
+    if not mapping_path.exists():
+        raise ConfigurationError(f"Mock fixture path does not exist: {mapping_path}")
+
+    try:
+        with mapping_path.open("r", encoding="utf-8") as handle:
+            mapping_data: object = json.load(handle)
+    except JSONDecodeError as exc:
+        raise ConfigurationError(
+            f"Mock fixture file contains invalid JSON: {mapping_path}: {exc.msg}."
+        ) from exc
+    except OSError as exc:
+        raise ConfigurationError(f"Unable to read mock fixture file: {mapping_path}.") from exc
+
+    if not isinstance(mapping_data, dict):
+        raise ConfigurationError(f"Mock fixture file must contain a JSON object: {mapping_path}")
+
+    return mapping_data
+
+
+def _require_fixture_mapping(mapping: JsonObject | None) -> JsonObject:
+    if mapping is None:
+        raise ConfigurationError("mock://fixture requires a loaded fixture mapping.")
+    return mapping
 
 
 def _raise_for_error_payload(payload: JsonObject) -> None:

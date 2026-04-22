@@ -114,6 +114,57 @@ with counts and affected case ids. The report `run` section also records the eff
 configuration for the run, including adapter, model, timeout, retries, and judge-endpoint settings
 when applicable.
 
+## Scoring Methodology
+
+This harness is aimed at short-answer QA where the expected answer is usually a short phrase or
+sentence, and where operational reliability matters as much as semantic similarity. That is why the
+default evaluator pair is `exact_match` plus `token_f1`.
+
+`exact_match` is the strict gate. It lowercases, removes punctuation and articles, and then checks
+whether the prediction and reference normalize to the same text. This is a good default for policy
+and workflow answers because it is deterministic, cheap, and easy to explain to stakeholders. If a
+model should answer `Direct manager`, a strict lexical check makes it obvious when it drifted into a
+longer, hedged answer instead of returning the expected short answer. The downside is brittleness:
+it will fail valid paraphrases that change wording but preserve meaning.
+
+`token_f1` is the companion recall-oriented metric. It measures token overlap after the same
+normalization step, so partial matches still get credit. This helps distinguish between a complete
+miss and an answer that contains the core facts with extra wording or a minor omission. For
+example, `manager approval required` should still score above zero against `Direct manager` even if
+it fails exact match. The tradeoff is that token overlap is still lexical: it cannot reliably tell
+the difference between a semantically equivalent paraphrase and a superficially similar but wrong
+answer.
+
+The harness separates `selected_evaluators` from the `primary_evaluator` for that reason. Multiple
+evaluators can be recorded for diagnosis, while one explicit evaluator determines the headline pass
+rate. When the primary evaluator is continuous, such as `token_f1`, a threshold is required because
+the harness should not silently invent a pass/fail cutoff. That keeps the acceptance rule visible in
+the CLI invocation and in the report.
+
+The optional evaluators are there for cases where lexical metrics are not enough:
+
+- `llm_judge` is useful when equivalent paraphrases are common and a rubric-following model can
+  judge correctness better than token overlap. It is the most flexible option, but also the least
+  deterministic and the most operationally expensive because it adds another model call.
+- `bertscore` is useful when you want a semantic similarity signal without using a second judge
+  model. It is still a continuous metric, so it works best as a diagnostic score or with an
+  explicitly chosen threshold. It also pulls in heavier runtime dependencies.
+- `meteor` is a lightweight lexical-semantic compromise that can reward stemming and synonymy better
+  than pure token overlap, but it still depends on external NLTK resources and is less directly
+  interpretable than exact match.
+
+In practice, the intended operating model is:
+
+- Use `exact_match` as the default production gate for tightly specified short answers.
+- Keep `token_f1` alongside it to distinguish hard failures from near misses.
+- Promote `token_f1` to the primary evaluator only when you are prepared to set and defend a
+  threshold.
+- Add `llm_judge` or `bertscore` when the task allows paraphrase-heavy answers and strict lexical
+  metrics would undercount correct responses.
+
+This setup favors determinism and debuggability first, while still leaving room to add more
+semantic scoring when the task requires it.
+
 ## More Time
 
 - Add parallel execution with rate limiting and retry policy controls.

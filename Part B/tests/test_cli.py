@@ -1,14 +1,16 @@
 import argparse
+import io
 import json
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from llm_eval_harness.cli import _evaluate_case, build_parser, run_harness
+from llm_eval_harness.cli import _evaluate_case, build_parser, main, run_harness
 from llm_eval_harness.endpoint import EndpointClient, EndpointRequestAdapter
 from llm_eval_harness.errors import ConfigurationError
 from llm_eval_harness.evaluators.exact_match import ExactMatchEvaluator
@@ -149,6 +151,32 @@ class CliRunTests(unittest.TestCase):
             self.assertEqual(report["summary"]["passes"], 1)
             self.assertEqual(report["summary"]["total_cases"], 2)
             self.assertTrue(report_path.exists())
+
+    def test_main_exits_cleanly_for_invalid_mock_fixture_json(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            temp_path = Path(tmp_dir)
+            input_path = temp_path / "cases.jsonl"
+            fixture_path = temp_path / "fixture.json"
+            report_path = temp_path / "report.json"
+            _write_single_case(input_path)
+            fixture_path.write_text("{bad json\n", encoding="utf-8")
+
+            stderr = io.StringIO()
+            with self.assertRaises(SystemExit) as exc_info, redirect_stderr(stderr):
+                main(
+                    [
+                        "run",
+                        "--input",
+                        str(input_path),
+                        "--endpoint-url",
+                        f"mock://fixture?path={fixture_path}",
+                        "--report",
+                        str(report_path),
+                    ]
+                )
+
+            self.assertEqual(exc_info.exception.code, 2)
+            self.assertIn("error: Mock fixture file contains invalid JSON", stderr.getvalue())
 
     def test_endpoint_error_does_not_abort_run(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:

@@ -1,5 +1,6 @@
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -49,6 +50,21 @@ class EndpointClientTests(unittest.TestCase):
         self.assertEqual(response.output_text, "xxxxx")
         self.assertEqual(response.attempts, 1)
         self.assertEqual(choice.call_count, 5)
+
+    def test_mock_fixture_rejects_invalid_json_during_initialization(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            fixture_path = Path(tmp_dir) / "fixture.json"
+            fixture_path.write_text("{bad json\n", encoding="utf-8")
+
+            with self.assertRaisesRegex(
+                ConfigurationError,
+                "Mock fixture file contains invalid JSON",
+            ):
+                MockEndpointClient(
+                    url=f"mock://fixture?path={fixture_path}",
+                    timeout=1.0,
+                    retries=0,
+                )
 
     def test_http_endpoint_client_uses_generic_request_payload_by_default(self) -> None:
         captured_requests: list[Request] = []
